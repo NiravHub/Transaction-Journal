@@ -348,20 +348,10 @@
       color: var(--text-secondary);
     }
 
-    .image-preview.show {
-      display: block;
-    }
-
     /* Detail modal */
     
     .detail-row:last-child {
       border-bottom: none;
-    }
-
-    .detail-image {
-      width: 100%;
-      border-radius: 8px;
-      margin-top: 12px;
     }
 
     /* Loading state */
@@ -415,6 +405,13 @@
     }
 
   </style>
+    <!-- Vercel Speed Insights -->
+  <script>
+      window.si = window.si || function () {
+          (window.siq = window.siq || []).push(arguments);
+      };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
   <div class="app-layout">
@@ -598,8 +595,8 @@
               </div>
 
               <div class="form-group">
-                <label for="datetime">Date & Time *</label>
-                <input type="datetime-local" id="datetime" required>
+                <label for="datetime">Date *</label>
+                <input type="date" id="datetime" required>
               </div>
 
               <!-- Conditional fields for 'spent' transactions only -->
@@ -640,13 +637,13 @@
               </div>
 
               <div class="form-group">
-                <label>Image/Screenshot</label>
+                <label>Receipt</label>
                 <div class="file-input-wrapper">
                   <input type="file" id="image" accept="image/*">
-                  <label for="image" class="file-label">Click to upload image (optional)</label>
+                  <label for="image" class="file-label">Click to upload receipt (optional)</label>
                 </div>
                 <div class="file-name" id="fileName"></div>
-                <img class="image-preview" id="imagePreview" alt="Preview">
+                <img class="image-preview" id="imagePreview" alt="Receipt preview">
               </div>
 
               <div class="modal-actions">
@@ -686,7 +683,7 @@
             <strong>GPay, Paytm, BHIM, POP UPI</strong>, or
             <strong>Other</strong>.
         </li>
-        <li>Optionally upload a receipt image.</li>
+        <li>Optionally upload a receipt.</li>
         <li>Add notes and transaction location if required.</li>
         <li>Click <strong>Save Transaction</strong>.</li>
     </ol>
@@ -756,8 +753,8 @@
           </div>
 
           <div class="form-group">
-            <label for="datetimeOld">Date & Time *</label>
-            <input type="datetime-local" id="datetimeOld">
+            <label for="datetimeOld">Date *</label>
+            <input type="date" id="datetimeOld">
           </div>
 
           <div class="form-group">
@@ -796,13 +793,13 @@
           </div>
 
           <div class="form-group">
-            <label>Image/Screenshot</label>
+            <label>Receipt</label>
             <div class="file-input-wrapper">
               <input type="file" id="imageOld" accept="image/*">
-              <label for="imageOld" class="file-label">Click to upload image (optional)</label>
+              <label for="imageOld" class="file-label">Click to upload receipt (optional)</label>
             </div>
             <div class="file-name" id="fileNameOld"></div>
-            <img class="image-preview" id="imagePreviewOld" alt="Preview">
+            <img class="image-preview" id="imagePreviewOld" alt="Receipt preview">
           </div>
 
           <div class="modal-actions">
@@ -1267,15 +1264,30 @@ document.addEventListener('click', () => {
       }
     });
 
-    // Set default datetime to now
+    function parseTransactionDate(dateStr) {
+      if (!dateStr) return new Date(NaN);
+      const datePart = String(dateStr).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+        const [year, month, day] = datePart.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      }
+      return new Date(dateStr);
+    }
+
+    function toDateInputValue(dateStr) {
+      if (!dateStr) return '';
+      return String(dateStr).slice(0, 10);
+    }
+
+    // Set default date to today
     function setDefaultDateTime() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  const localTime = new Date(now.getTime() - offset * 60000);
-  const localISOString = localTime.toISOString().slice(0, 16);
-  datetimeInput.value = localISOString;
-  datetimeInput.max = localISOString;
-}
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localTime = new Date(now.getTime() - offset * 60000);
+      const localDate = localTime.toISOString().slice(0, 10);
+      datetimeInput.value = localDate;
+      datetimeInput.max = localDate;
+    }
 
     // Fetch all transactions
     async function fetchTransactions(search = '') {
@@ -1363,7 +1375,7 @@ document.addEventListener('click', () => {
   // Group transactions by month
   const groups = {};
   transactions.forEach(t => {
-    const date = new Date(t.datetime);
+    const date = parseTransactionDate(t.datetime);
     const key = date.toLocaleDateString('en-IN', { 
       month: 'long', 
       year: 'numeric' 
@@ -1412,13 +1424,11 @@ document.addEventListener('click', () => {
 
     // Format date
     function formatDate(dateStr) {
-      const date = new Date(dateStr);
+      const date = parseTransactionDate(dateStr);
       return date.toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        year: 'numeric'
       });
     }
 
@@ -1559,6 +1569,93 @@ document.addEventListener('click', () => {
       if (e.target === detailModal) closeModal(detailModal);
     });
 
+    async function loadImageFromFile(file) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          return await createImageBitmap(file);
+        } catch (_) {
+          // Fall back to Image element for unsupported formats
+        }
+      }
+
+      const url = URL.createObjectURL(file);
+      try {
+        return await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function compressReceiptImage(file) {
+      const MAX_SIDE = 1600;
+      const MAX_BYTES = 900 * 1024;
+      const MIN_QUALITY = 0.55;
+
+      if (!file || !file.type.startsWith('image/')) {
+        return file;
+      }
+
+      try {
+        const source = await loadImageFromFile(file);
+        const srcWidth = source.width;
+        const srcHeight = source.height;
+        if (!srcWidth || !srcHeight) {
+          return file;
+        }
+
+        const scale = Math.min(1, MAX_SIDE / Math.max(srcWidth, srcHeight));
+        const width = Math.round(srcWidth * scale);
+        const height = Math.round(srcHeight * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(source, 0, 0, width, height);
+        if (typeof source.close === 'function') {
+          source.close();
+        }
+
+        let quality = 0.85;
+        let blob = await new Promise((resolve) => {
+          canvas.toBlob(resolve, 'image/jpeg', quality);
+        });
+        if (!blob) {
+          return file;
+        }
+
+        while (blob.size > MAX_BYTES && quality > MIN_QUALITY) {
+          quality -= 0.07;
+          blob = await new Promise((resolve) => {
+            canvas.toBlob(resolve, 'image/jpeg', quality);
+          });
+          if (!blob) {
+            break;
+          }
+        }
+
+        if (scale === 1 && file.type === 'image/jpeg' && blob.size >= file.size) {
+          return file;
+        }
+
+        const baseName = (file.name || 'receipt').replace(/\.[^.]+$/, '');
+        return new File([blob], `${baseName}.jpg`, {
+          type: 'image/jpeg',
+          lastModified: Date.now()
+        });
+      } catch (err) {
+        console.warn('Receipt compression failed, uploading original:', err);
+        return file;
+      }
+    }
+
     // Image preview
     imageInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1604,12 +1701,13 @@ if (paymentMethodSelect.value === 'Other') {
   formData.append('other_payment_method', otherPaymentMethod.value);
 }
 
-      const imageFile = imageInput.files[0];
-      if (imageFile) {
-        formData.append('image', imageFile);
-      }
-
       try {
+        const imageFile = imageInput.files[0];
+        if (imageFile) {
+          const compressedReceipt = await compressReceiptImage(imageFile);
+          formData.append('image', compressedReceipt, compressedReceipt.name);
+        }
+
         let response;
         if (editingTransactionId) {
           response = await fetch('/api/transactions/' + editingTransactionId, {
@@ -1631,6 +1729,8 @@ if (paymentMethodSelect.value === 'Other') {
           window.location.href = '/login';
         } else if (response.status === 409) {
           showToast('Duplicate transaction detected', 'error');
+        } else if (response.status === 413) {
+          showToast('Receipt is still too large after compression. Try another photo.', 'error');
         } else {
           const error = await response.json();
           showToast(error.error || 'Failed to save transaction', 'error');
@@ -1679,7 +1779,7 @@ if (paymentMethodSelect.value === 'Other') {
             <div class="detail-value" style="color: var(--success); font-weight: 700; font-size: 1.2rem;">${formatAmount(transaction.amount)}</div>
           </div>
           <div class="detail-row">
-            <div class="detail-label">Date & Time</div>
+            <div class="detail-label">Date</div>
             <div class="detail-value">${formatDate(transaction.datetime)}</div>
           </div>
           ${txType === 'spent' ? `
@@ -1702,9 +1802,9 @@ if (paymentMethodSelect.value === 'Other') {
           ` : ''}
           ${transaction.image_url ? `
           <div class="detail-row">
-            <div class="detail-label">Image</div>
+            <div class="detail-label">Receipt</div>
             <div class="detail-value">
-              <img class="detail-image" src="${transaction.image_url}" alt="Transaction image">
+              <img class="detail-image" src="${transaction.image_url}" alt="Transaction receipt">
             </div>
           </div>
           ` : ''}
@@ -1737,7 +1837,7 @@ if (paymentMethodSelect.value === 'Other') {
 
       document.getElementById('title').value = transaction.title;
       document.getElementById('amount').value = transaction.amount;
-      document.getElementById('datetime').value = transaction.datetime;
+      document.getElementById('datetime').value = toDateInputValue(transaction.datetime);
       document.getElementById('location').value = transaction.location || '';
       document.getElementById('notes').value = transaction.notes || '';
 
@@ -1780,7 +1880,7 @@ if (paymentMethodSelect.value === 'Other') {
       if (transaction.image_url) {
         imagePreview.src = transaction.image_url;
         imagePreview.classList.add('show');
-        fileName.textContent = 'Current image (upload new to replace)';
+        fileName.textContent = 'Current receipt (upload new to replace)';
       } else {
         imagePreview.classList.remove('show');
         fileName.textContent = '';
