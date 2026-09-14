@@ -3,4 +3,4 @@ node_modules
 .bolt
 test.js
 generateHash.js
-graphify-out/
+graphify-out/   
