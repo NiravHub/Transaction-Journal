@@ -148,11 +148,23 @@
   color: var(--accent);
 }
 
-.image-preview {
+.image-preview,
+.detail-image {
   margin-top: 12px;
-  max-width: 100%;
+  max-width: min(100%, 320px);
+  max-height: 200px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   border-radius: 8px;
+}
+
+.image-preview {
   display: none;
+}
+
+.image-preview.show {
+  display: block;
 }
 
 .detail-row {

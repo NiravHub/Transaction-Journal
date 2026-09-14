@@ -348,20 +348,10 @@
       color: var(--text-secondary);
     }
 
-    .image-preview.show {
-      display: block;
-    }
-
     /* Detail modal */
     
     .detail-row:last-child {
       border-bottom: none;
-    }
-
-    .detail-image {
-      width: 100%;
-      border-radius: 8px;
-      margin-top: 12px;
     }
 
     /* Loading state */
@@ -605,8 +595,8 @@
               </div>
 
               <div class="form-group">
-                <label for="datetime">Date & Time *</label>
-                <input type="datetime-local" id="datetime" required>
+                <label for="datetime">Date *</label>
+                <input type="date" id="datetime" required>
               </div>
 
               <!-- Conditional fields for 'spent' transactions only -->
@@ -647,13 +637,13 @@
               </div>
 
               <div class="form-group">
-                <label>Image/Screenshot</label>
+                <label>Receipt</label>
                 <div class="file-input-wrapper">
                   <input type="file" id="image" accept="image/*">
-                  <label for="image" class="file-label">Click to upload image (optional)</label>
+                  <label for="image" class="file-label">Click to upload receipt (optional)</label>
                 </div>
                 <div class="file-name" id="fileName"></div>
-                <img class="image-preview" id="imagePreview" alt="Preview">
+                <img class="image-preview" id="imagePreview" alt="Receipt preview">
               </div>
 
               <div class="modal-actions">
@@ -693,7 +683,7 @@
             <strong>GPay, Paytm, BHIM, POP UPI</strong>, or
             <strong>Other</strong>.
         </li>
-        <li>Optionally upload a receipt image.</li>
+        <li>Optionally upload a receipt.</li>
         <li>Add notes and transaction location if required.</li>
         <li>Click <strong>Save Transaction</strong>.</li>
     </ol>
@@ -763,8 +753,8 @@
           </div>
 
           <div class="form-group">
-            <label for="datetimeOld">Date & Time *</label>
-            <input type="datetime-local" id="datetimeOld">
+            <label for="datetimeOld">Date *</label>
+            <input type="date" id="datetimeOld">
           </div>
 
           <div class="form-group">
@@ -803,13 +793,13 @@
           </div>
 
           <div class="form-group">
-            <label>Image/Screenshot</label>
+            <label>Receipt</label>
             <div class="file-input-wrapper">
               <input type="file" id="imageOld" accept="image/*">
-              <label for="imageOld" class="file-label">Click to upload image (optional)</label>
+              <label for="imageOld" class="file-label">Click to upload receipt (optional)</label>
             </div>
             <div class="file-name" id="fileNameOld"></div>
-            <img class="image-preview" id="imagePreviewOld" alt="Preview">
+            <img class="image-preview" id="imagePreviewOld" alt="Receipt preview">
           </div>
 
           <div class="modal-actions">
@@ -1274,15 +1264,30 @@ document.addEventListener('click', () => {
       }
     });
 
-    // Set default datetime to now
+    function parseTransactionDate(dateStr) {
+      if (!dateStr) return new Date(NaN);
+      const datePart = String(dateStr).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+        const [year, month, day] = datePart.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      }
+      return new Date(dateStr);
+    }
+
+    function toDateInputValue(dateStr) {
+      if (!dateStr) return '';
+      return String(dateStr).slice(0, 10);
+    }
+
+    // Set default date to today
     function setDefaultDateTime() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  const localTime = new Date(now.getTime() - offset * 60000);
-  const localISOString = localTime.toISOString().slice(0, 16);
-  datetimeInput.value = localISOString;
-  datetimeInput.max = localISOString;
-}
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localTime = new Date(now.getTime() - offset * 60000);
+      const localDate = localTime.toISOString().slice(0, 10);
+      datetimeInput.value = localDate;
+      datetimeInput.max = localDate;
+    }
 
     // Fetch all transactions
     async function fetchTransactions(search = '') {
@@ -1370,7 +1375,7 @@ document.addEventListener('click', () => {
   // Group transactions by month
   const groups = {};
   transactions.forEach(t => {
-    const date = new Date(t.datetime);
+    const date = parseTransactionDate(t.datetime);
     const key = date.toLocaleDateString('en-IN', { 
       month: 'long', 
       year: 'numeric' 
@@ -1419,13 +1424,11 @@ document.addEventListener('click', () => {
 
     // Format date
     function formatDate(dateStr) {
-      const date = new Date(dateStr);
+      const date = parseTransactionDate(dateStr);
       return date.toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        year: 'numeric'
       });
     }
 
@@ -1686,7 +1689,7 @@ if (paymentMethodSelect.value === 'Other') {
             <div class="detail-value" style="color: var(--success); font-weight: 700; font-size: 1.2rem;">${formatAmount(transaction.amount)}</div>
           </div>
           <div class="detail-row">
-            <div class="detail-label">Date & Time</div>
+            <div class="detail-label">Date</div>
             <div class="detail-value">${formatDate(transaction.datetime)}</div>
           </div>
           ${txType === 'spent' ? `
@@ -1709,9 +1712,9 @@ if (paymentMethodSelect.value === 'Other') {
           ` : ''}
           ${transaction.image_url ? `
           <div class="detail-row">
-            <div class="detail-label">Image</div>
+            <div class="detail-label">Receipt</div>
             <div class="detail-value">
-              <img class="detail-image" src="${transaction.image_url}" alt="Transaction image">
+              <img class="detail-image" src="${transaction.image_url}" alt="Transaction receipt">
             </div>
           </div>
           ` : ''}
@@ -1744,7 +1747,7 @@ if (paymentMethodSelect.value === 'Other') {
 
       document.getElementById('title').value = transaction.title;
       document.getElementById('amount').value = transaction.amount;
-      document.getElementById('datetime').value = transaction.datetime;
+      document.getElementById('datetime').value = toDateInputValue(transaction.datetime);
       document.getElementById('location').value = transaction.location || '';
       document.getElementById('notes').value = transaction.notes || '';
 
@@ -1787,7 +1790,7 @@ if (paymentMethodSelect.value === 'Other') {
       if (transaction.image_url) {
         imagePreview.src = transaction.image_url;
         imagePreview.classList.add('show');
-        fileName.textContent = 'Current image (upload new to replace)';
+        fileName.textContent = 'Current receipt (upload new to replace)';
       } else {
         imagePreview.classList.remove('show');
         fileName.textContent = '';

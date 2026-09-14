@@ -1,3 +1,23 @@
+function normalizeTransactionDate(value) {
+  if (value === undefined || value === null) return null;
+  const str = String(value).trim();
+  if (!str) return null;
+
+  const datePart = str.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return null;
+
+  const [year, month, day] = datePart.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day);
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return datePart;
+}
 
 //validates transaction data for required fields and constraints
 function validateTransaction(data) {
@@ -27,9 +47,9 @@ function validateTransaction(data) {
     errors.push("Amount must be greater than 0.");
   }
 
-  // Date & Time
-  if (!datetime) {
-    errors.push("Date and time are required.");
+  // Date
+  if (!normalizeTransactionDate(datetime)) {
+    errors.push("Date is required.");
   }
 
   // Payment Method
@@ -62,6 +82,13 @@ function validateTransaction(data) {
 
 // Middleware to validate transaction data
 function validateTransactionMiddleware(req, res, next) {
+  if (req.body.datetime !== undefined) {
+    const normalized = normalizeTransactionDate(req.body.datetime);
+    if (normalized) {
+      req.body.datetime = normalized;
+    }
+  }
+
   const errors = validateTransaction(req.body);
 
   if (errors.length > 0) {
@@ -75,6 +102,7 @@ function validateTransactionMiddleware(req, res, next) {
 }
 
 module.exports = {
+  normalizeTransactionDate,
   validateTransaction,
   validateTransactionMiddleware,
 };
