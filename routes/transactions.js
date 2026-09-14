@@ -3,7 +3,7 @@ const router = express.Router();
 
 const pool = require("../config/db");
 const { requireAuth } = require("../middleware/auth");
-const { upload, uploadToCloudinary } = require("../config/upload");
+const { upload, mapReceiptUploadError } = require("../config/upload");
 const { validateTransactionMiddleware } = require("../validators/transactionValidator");
 const {
   getTransactions,
@@ -25,6 +25,14 @@ async function deleteFromCloudinary(publicId) {
   }
 }   
 
+function handleReceiptUploadError(err, req, res, next) {
+  const mapped = mapReceiptUploadError(err);
+  if (mapped) {
+    return res.status(mapped.status).json({ error: mapped.message });
+  }
+  next(err);
+}
+
 // Get all transactions (newest first)
 router.get("/", requireAuth, getTransactions);
 
@@ -39,6 +47,7 @@ router.post(
   "/",
   requireAuth,
   upload.single("image"),
+  handleReceiptUploadError,
   validateTransactionMiddleware,
   createTransaction
 );
@@ -48,6 +57,7 @@ router.put(
   "/:id",
   requireAuth,
   upload.single("image"),
+  handleReceiptUploadError,
   validateTransactionMiddleware,
   updateTransaction
 );
