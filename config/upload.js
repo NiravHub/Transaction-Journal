@@ -22,10 +22,18 @@ function isAllowedReceiptFile(file) {
 }
 
 function assertCloudinaryConfigured() {
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
-    process.env;
+  const required = [
+    "CLOUDINARY_CLOUD_NAME",
+    "CLOUDINARY_API_KEY",
+    "CLOUDINARY_API_SECRET",
+  ];
+  const missing = required.filter((key) => !process.env[key]?.trim());
 
-  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+  if (missing.length > 0) {
+    console.error(
+      "Cloudinary configuration incomplete. Missing environment variables:",
+      missing.join(", ")
+    );
     const error = new Error("Cloudinary is not configured");
     error.code = "CLOUDINARY_NOT_CONFIGURED";
     throw error;

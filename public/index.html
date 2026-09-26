@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Transaction Journal</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -954,7 +955,8 @@ document.addEventListener('click', () => {
 
     // Initialize
     document.addEventListener('DOMContentLoaded', async () => {
-      await checkAuth();
+      const isAuthenticated = await checkAuth();
+      if (!isAuthenticated) return;
       setDefaultDateTime();
       setupNavigation();
       setupMobileMenu();
@@ -1246,10 +1248,12 @@ document.addEventListener('click', () => {
         const response = await fetch('/api/auth/me');
         if (!response.ok) {
           window.location.href = '/login';
-          return;
+          return false;
         }
+        return true;
       } catch (error) {
         window.location.href = '/login';
+        return false;
       }
     }
 
@@ -1333,33 +1337,39 @@ document.addEventListener('click', () => {
     }
     
     async function loadYearFilter() {
-    try {
+      try {
         const response = await fetch('/api/transactions/years');
 
         if (!response.ok) {
-            throw new Error('Failed to load years');
+          if (response.status === 401) {
+            return;
+          }
+          throw new Error('Failed to load years');
         }
 
         const years = await response.json();
 
         const yearFilter = document.getElementById('yearFilter');
+        if (!yearFilter) return;
 
         yearFilter.innerHTML = `
             <option value="all">All Years</option>
         `;
 
         years.forEach(y => {
+          if (y && y.year) {
             yearFilter.innerHTML += `
                 <option value="${y.year}">
                     ${y.year}
                 </option>
             `;
+          }
         });
 
-    } catch (err) {
+      } catch (err) {
         console.error(err);
+      }
     }
-}
     // Render transactions list
     function renderTransactions() {
   if (transactions.length === 0) {
@@ -1485,10 +1495,13 @@ document.addEventListener('click', () => {
       editingTransactionId = null;
       setDefaultDateTime();
       transactionForm.reset();
+      imageInput.value = '';
+      imagePreview.src = '';
       imagePreview.classList.remove('show');
       fileName.textContent = '';
       otherPaymentMethod.value = '';
       otherPaymentGroup.style.display = 'none';
+      document.getElementById('payment_method').value = '';
       submitBtn.disabled = false;
       submitBtn.innerHTML = 'Save Transaction';
       if (document.getElementById('pageFormTitle')) {
@@ -1722,7 +1735,7 @@ if (paymentMethodSelect.value === 'Other') {
         }
 
         if (response.ok) {
-          formHasChanges = false;
+          resetAddForm();
           showToast('Transaction saved successfully', 'success');
           navigateTo('transactions');
         } else if (response.status === 401) {
@@ -1749,6 +1762,15 @@ if (paymentMethodSelect.value === 'Other') {
     transactionForm.addEventListener('input', () => {
       formHasChanges = true;
     });
+
+    // Helper to optimize Cloudinary receipt image delivery
+    function getOptimizedImageUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      if (url.includes('/upload/') && !url.includes('/upload/f_auto')) {
+        return url.replace('/upload/', '/upload/f_auto,q_auto,w_800,c_limit/');
+      }
+      return url;
+    }
 
     // Show transaction detail
     async function showTransactionDetail(id) {
@@ -1804,7 +1826,7 @@ if (paymentMethodSelect.value === 'Other') {
           <div class="detail-row">
             <div class="detail-label">Receipt</div>
             <div class="detail-value">
-              <img class="detail-image" src="${transaction.image_url}" alt="Transaction receipt">
+              <img class="detail-image" src="${getOptimizedImageUrl(transaction.image_url)}" alt="Transaction receipt" loading="lazy">
             </div>
           </div>
           ` : ''}
@@ -1878,7 +1900,7 @@ if (paymentMethodSelect.value === 'Other') {
 
       // Show existing image if any
       if (transaction.image_url) {
-        imagePreview.src = transaction.image_url;
+        imagePreview.src = getOptimizedImageUrl(transaction.image_url);
         imagePreview.classList.add('show');
         fileName.textContent = 'Current receipt (upload new to replace)';
       } else {
@@ -1949,5 +1971,6 @@ if (paymentMethodSelect.value === 'Other') {
       }
     });
   </script>
+  <script type="module" src="/js/agentation.js"></script>
 </body>
 </html>
