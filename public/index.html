@@ -375,6 +375,7 @@
       box-shadow: var(--shadow);
       z-index: 2000;
       opacity: 0;
+      pointer-events: none;
       transition: opacity 0.3s;
     }
 
@@ -855,7 +856,7 @@
     const spentOnlyFields = document.getElementById('spentOnlyFields');
 
     // Transaction Type Toggle
-    function setTransactionType(type) {
+    function setTransactionType(type, markChanged = true) {
       transactionTypeInput.value = type;
 
       if (type === 'spent') {
@@ -863,19 +864,17 @@
         receivedBtn.classList.remove('active');
         spentOnlyFields.style.display = 'block';
         document.getElementById('locationGroup').style.display = 'block';
-        // Set payment_method as required
-        document.getElementById('payment_method').required = true;
       } else {
         spentBtn.classList.remove('active');
         receivedBtn.classList.add('active');
         spentOnlyFields.style.display = 'block';
         document.getElementById('locationGroup').style.display = 'none';
-        // Remove required from payment_method for received transactions
-        document.getElementById('payment_method').required = true;
         document.getElementById('other_payment_group').style.display = 'none';
         document.getElementById('location').value = '';
       }
-      formHasChanges = true;
+      if (markChanged) {
+        formHasChanges = true;
+      }
     }
 
     if (spentBtn && receivedBtn) {
@@ -1507,10 +1506,9 @@ document.addEventListener('click', () => {
       if (document.getElementById('pageFormTitle')) {
         document.getElementById('pageFormTitle').textContent = 'Add Transaction';
       }
-      formHasChanges = false;
 
-      // Reset transaction type to 'spent'
-      setTransactionType('spent');
+      // Reset transaction type to 'spent' without marking formHasChanges = true
+      setTransactionType('spent', false);
 
       const paymentSelected = document.getElementById('paymentSelected');
       if (paymentSelected) {
@@ -1518,6 +1516,9 @@ document.addEventListener('click', () => {
         paymentSelected.style.color = '';
       }
       document.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+
+      // Crucial: reset formHasChanges to false at the very end of reset
+      formHasChanges = false;
     }
 
     // Open add page
