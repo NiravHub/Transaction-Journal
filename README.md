@@ -141,6 +141,28 @@ Open your browser and visit:
 http://localhost:3000
 ```
 
+### Vercel (Production / Preview)
+
+The `.env` file is **not** deployed (it is gitignored). Vercel injects variables from the project dashboard only.
+
+Receipt upload requires these **exact** names (same as `config/cloudinary.js` and `config/upload.js`):
+
+| Variable | Required for |
+|----------|----------------|
+| `DATABASE_URL` | Database |
+| `SESSION_SECRET` | Login sessions |
+| `CLOUDINARY_CLOUD_NAME` | Receipt upload |
+| `CLOUDINARY_API_KEY` | Receipt upload |
+| `CLOUDINARY_API_SECRET` | Receipt upload |
+
+In [Vercel](https://vercel.com) → your project → **Settings** → **Environment Variables**:
+
+1. Add each variable using the values from your local `.env` (or Cloudinary dashboard).
+2. Enable **Production** and **Preview** (not Development only).
+3. **Redeploy** the latest deployment so functions pick up new variables.
+
+If any of the three `CLOUDINARY_*` variables are missing in the deployment environment, the API returns **503** with *"Receipt upload is not available right now."*
+
 ---
 
 ## 📸 Screenshots
