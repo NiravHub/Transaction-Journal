@@ -2,7 +2,7 @@
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    transition: transform 200ms ease;
   }
 
   .sidebar.open {
@@ -13,7 +13,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.7);
     z-index: 150;
   }
 
@@ -29,7 +29,41 @@
     margin-left: 0;
     width: 100%;
     padding: 16px;
-    padding-top: 64px;
+    padding-top: 60px;
+  }
+
+  .main-content-inner {
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .content-toolbar {
+    padding-top: 0;
+    margin-top: 0;
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+
+  .content-toolbar:has(#addBtn[style*="display: none"]),
+  .content-toolbar:has(#addBtn[style*="display:none"]) {
+    display: none;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .content-toolbar #addBtn {
+    width: 100%;
+  }
+
+  .page-section {
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  .transaction-filters {
+    padding-top: 0;
+    margin-top: 0;
   }
 
   .stats-grid {
@@ -49,17 +83,5 @@
 
   .detail-label {
     flex: none;
-  }
-}
-
-/* Mobile performance optimizations */
-@media (max-width: 768px) {
-  .modal-overlay {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-  .modal {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
   }
 }
