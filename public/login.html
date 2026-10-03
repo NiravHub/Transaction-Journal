@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Transaction Journal</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1c1c1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Journal">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <script src="/js/pwa.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -16,27 +23,20 @@
     }
 
     :root {
-      --bg-primary: #0f0f0f;
-      --bg-secondary: #1a1a1a;
-      --bg-tertiary: #252525;
-      --text-primary: #ffffff;
-      --text-secondary: #a0a0a0;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --error: #ef4444;
-      --border: #333333;
-      --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      --bg-primary: #1c1c1e;
+      --bg-secondary: #2c2c2e;
+      --bg-tertiary: #3a3a3c;
+      --text-primary: #f5f5f7;
+      --text-secondary: #98989d;
+      --accent: #30d158;
+      --accent-hover: #25a244;
+      --error: #ff453a;
+      --card-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(99, 60, 220, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(30, 100, 220, 0.3) 0%, transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(220, 60, 150, 0.15) 0%, transparent 50%),
-        #08080c;
-      background-size: 200% 200%;
-      animation: gradientShift 15s ease infinite;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #1c1c1e;
       color: var(--text-primary);
       line-height: 1.6;
       min-height: 100vh;
@@ -46,62 +46,40 @@
       padding: 20px;
     }
 
-    @keyframes gradientShift {
-      0%, 100% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
-    }
-
     h1, h2, h3 {
-      font-family: 'Poppins', sans-serif;
+      font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     .login-container {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: #2c2c2e;
       padding: 40px;
-      border-radius: 20px;
+      border-radius: 24px;
       width: 100%;
       max-width: 400px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    h1, h2, h3 {
-      font-family: 'Poppins', sans-serif;
-    }
-
-    .login-container {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      padding: 40px;
-      border-radius: 20px;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
+      border: none;
     }
 
     .login-container h1 {
       font-size: 1.75rem;
       margin-bottom: 2px;
       text-align: center;
-      font-weight: 600;
+      font-weight: 700;
+      color: #f5f5f7;
     }
 
     .branding-credit {
       font-size: 11px;
-      color: var(--text-secondary);
-      opacity: 0.55;
+      color: #98989d;
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .login-container .subtitle {
-      color: var(--text-secondary);
+      color: #98989d;
       text-align: center;
-      margin-bottom: 32px;
+      margin-bottom: 28px;
+      font-size: 0.95rem;
     }
 
     .form-group {
@@ -112,35 +90,41 @@
       display: block;
       margin-bottom: 8px;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: #98989d;
+      font-size: 0.9rem;
     }
 
     .form-group input {
       width: 100%;
       padding: 14px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: none;
       border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
+      background-color: #1c1c1e;
+      color: #f5f5f7;
       font-size: 1rem;
+      font-family: inherit;
       outline: none;
-      transition: border-color 0.2s, background-color 0.2s;
+      box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.3);
+      transition: box-shadow 200ms ease;
     }
 
     .form-group input:focus {
-      border-color: var(--accent);
-      background-color: rgba(255, 255, 255, 0.08);
+      outline: none;
+      box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(48, 209, 88, 0.4);
     }
 
     .btn {
       width: 100%;
       padding: 14px;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
       font-size: 1rem;
-      font-weight: 500;
-      transition: background-color 0.2s, transform 0.1s;
+      font-weight: 600;
+      transition: all 200ms ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn:active {
@@ -148,23 +132,27 @@
     }
 
     .btn-primary {
-      background-color: var(--accent);
+      background: linear-gradient(135deg, #30d158, #25a244);
       color: white;
+      box-shadow: 0 4px 15px rgba(48, 209, 88, 0.3);
     }
 
     .btn-primary:hover {
-      background-color: var(--accent-hover);
+      box-shadow: 0 6px 20px rgba(48, 209, 88, 0.45);
+      transform: translateY(-1px);
     }
 
     .btn-demo {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: #3a3a3c;
+      color: #f5f5f7;
+      border: none;
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
       margin-top: 12px;
     }
 
     .btn-demo:hover {
-      background-color: rgba(255, 255, 255, 0.1);
+      background-color: #48484a;
+      transform: translateY(-1px);
     }
 
     .btn:disabled {
@@ -173,24 +161,27 @@
     }
 
     .error-message {
-      background-color: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.5);
-      color: var(--error);
-      padding: 12px;
+      background-color: rgba(255, 69, 58, 0.15);
+      border: 1px solid rgba(255, 69, 58, 0.4);
+      color: #ff453a;
+      padding: 12px 16px;
       border-radius: 12px;
       margin-bottom: 20px;
       display: none;
+      font-size: 0.9rem;
     }
 
     .register-link {
       text-align: center;
       margin-top: 24px;
-      color: var(--text-secondary);
+      color: #98989d;
+      font-size: 0.9rem;
     }
 
     .register-link a {
-      color: var(--accent);
+      color: #30d158;
       text-decoration: none;
+      font-weight: 500;
     }
 
     .register-link a:hover {
@@ -199,12 +190,12 @@
 
     @media (max-width: 480px) {
       .login-container {
-        padding: 28px;
-        border-radius: 16px;
+        padding: 28px 20px;
+        border-radius: 20px;
       }
     }
   </style>
-    <!-- Vercel Speed Insights -->
+  <!-- Vercel Speed Insights -->
   <script>
       window.si = window.si || function () {
           (window.siq = window.siq || []).push(arguments);
@@ -246,16 +237,9 @@
     const submitBtn = document.getElementById('submitBtn');
     const demoBtn = document.getElementById('demoBtn');
 
-    // Demo login button
-    demoBtn.addEventListener('click', async () => {
-      document.getElementById('username').value = 'demo';
-      document.getElementById('password').value = 'Demo@Journal2026';
-      form.dispatchEvent(new Event('submit'));
-    });
-
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-
+      
       errorMessage.style.display = 'none';
       submitBtn.disabled = true;
       submitBtn.textContent = 'Logging in...';
@@ -269,24 +253,56 @@
       try {
         const response = await fetch('/api/auth/login', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json'
+          },
           body: JSON.stringify(data)
         });
 
         const result = await response.json();
 
         if (response.ok) {
-          window.location.href = '/profile';
+          window.location.href = '/dashboard';
         } else {
-          errorMessage.textContent = result.error || 'Login failed';
+          errorMessage.textContent = result.error || 'Login failed. Please check your credentials.';
           errorMessage.style.display = 'block';
         }
-      } catch (err) {
+      } catch (error) {
         errorMessage.textContent = 'An error occurred. Please try again.';
         errorMessage.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Login';
+      }
+    });
+
+    demoBtn.addEventListener('click', async () => {
+      errorMessage.style.display = 'none';
+      demoBtn.disabled = true;
+      demoBtn.textContent = 'Logging in as Demo...';
+
+      try {
+        const response = await fetch('/api/auth/demo-login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          window.location.href = '/dashboard';
+        } else {
+          errorMessage.textContent = result.error || 'Demo login failed.';
+          errorMessage.style.display = 'block';
+        }
+      } catch (error) {
+        errorMessage.textContent = 'An error occurred. Please try again.';
+        errorMessage.style.display = 'block';
+      } finally {
+        demoBtn.disabled = false;
+        demoBtn.textContent = 'Login as Demo User';
       }
     });
   </script>

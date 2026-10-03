@@ -100,6 +100,30 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 
+// Web Share Target fallback routes
+const { upload } = require("./config/upload");
+
+app.post('/share-target', upload.any(), (req, res) => {
+  const file = (req.files && req.files.length > 0) ? req.files[0] : req.file;
+  if (file && req.session) {
+    req.session.sharedImage = {
+      buffer: file.buffer.toString('base64'),
+      originalname: file.originalname,
+      mimetype: file.mimetype
+    };
+  }
+  res.redirect(303, '/add-transaction?shared_session=1');
+});
+
+app.get('/api/pwa/shared-image', (req, res) => {
+  if (req.session && req.session.sharedImage) {
+    const data = req.session.sharedImage;
+    delete req.session.sharedImage;
+    return res.json({ success: true, image: data });
+  }
+  return res.json({ success: false });
+});
+
 // Serve pages
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
