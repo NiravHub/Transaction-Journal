@@ -1,0 +1,136 @@
+.dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dashboard-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-title {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #f5f5f7;
+}
+
+.dashboard-subtitle {
+  color: #98989d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.stat-card {
+  background: #2c2c2e;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
+  border: none;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.5), -2px -2px 8px rgba(255, 255, 255, 0.06);
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  border-radius: 12px;
+  background: #3a3a3c;
+  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.3);
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #f5f5f7;
+}
+
+.stat-card.danger .stat-value {
+  color: #ff453a;
+}
+
+.stat-card.success .stat-value {
+  background: linear-gradient(135deg, #30d158, #25a244);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #98989d;
+  font-weight: 500;
+}
+
+.payment-summary-card {
+  background: #2c2c2e;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
+  border: none;
+}
+
+.payment-summary-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f5f5f7;
+  margin-bottom: 16px;
+}
+
+.dashboard-actions-section {
+  margin-top: 12px;
+}
+
+.dashboard-actions-section h3 {
+  color: #98989d;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-card.full-width {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

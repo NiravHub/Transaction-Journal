@@ -8,6 +8,7 @@
     "build": "echo 'Build complete'"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "bcrypt": "^5.1.1",
     "cloudinary": "^2.0.0",
     "connect-pg-simple": "^9.0.1",

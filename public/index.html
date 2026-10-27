@@ -4,407 +4,136 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Transaction Journal</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1c1c1e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Journal">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <script src="/js/pwa.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!--CSS Import-->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="/css/transactions.css">
+  <link rel="stylesheet" href="/css/forms.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+
   <style>
     .custom-select-wrapper {
-  position: relative;
-  }
-
-.nav-icon-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  font-size: 1rem;
-  font-weight: 600;
-  flex-shrink: 0;
-  color: currentColor;
-}
-/* Fix 2 — Box around branding */
-.sidebar-brand {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 14px;
-  padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.04);
-  margin-bottom: 8px;
-}
-
-.sidebar-nav-item svg,
-.nav-icon-text {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-icon-text {
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-/* Fix 3 — Icons inline with nav items */
-.sidebar-nav-item {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  text-decoration: none;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: background-color 0.2s, color 0.2s;
-  width: 100%;
-  border: none;
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  box-sizing: border-box;
-}
-
-.sidebar-nav-item svg,
-.nav-icon-text {
-  flex-shrink: 0 !important;
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-#page-add-transaction .content-card,
-#page-about .content-card,
-#page-profile .profile-card{
-    max-width: 850px;
-    width: 100%;
-    margin: 0 auto;
-}
-
-.sidebar-nav-item:hover,
-.sidebar-nav-item.active {
-  background-color: rgba(59, 130, 246, 0.15);
-  color: var(--text-primary);
-}
-
-/* Fix 4 — Sign out turns red on hover */
-.sidebar-signout {
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.sidebar-signout:hover {
-  background-color: rgba(239, 68, 68, 0.15) !important;
-  color: #ef4444 !important;
-}
-
-.sidebar-signout:hover svg {
-  stroke: #ef4444;
-}
-
-/* Fix 5 — Glow on Add Transaction button */
-.btn-primary {
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
-  transition: box-shadow 0.2s, background-color 0.2s;
-}
-
-.btn-primary:hover {
-  box-shadow: 0 0 24px rgba(59, 130, 246, 0.7);
-}
-
-.custom-select-trigger {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.custom-select-trigger:hover,
-.custom-select-trigger.open {
-  border-color: var(--accent);
-  color: var(--text-primary);
-}
-
-.custom-select-options {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: rgba(25, 25, 35, 0.98);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  z-index: 9999;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-}
-
-.custom-select-options.open {
-  display: block;
-}
-
-.custom-option {
-  padding: 12px 16px;
-  color: var(--text-primary);
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: background 0.15s;
-}
-
-.custom-option:hover {
-  background: rgba(59, 130, 246, 0.2);
-}
-
-.custom-option.selected {
-  color: var(--accent);
-}
-    .month-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.month-heading {
-  font-family: 'Poppins', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 4px;
-}
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+      position: relative;
     }
 
-    :root {
-      --bg-primary: #0f0f0f;
-      --bg-secondary: #1a1a1a;
-      --bg-tertiary: #252525;
-      --text-primary: #ffffff;
-      --text-secondary: #a0a0a0;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-      --border: #333333;
-      --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-      --gpay-color: #3b82f6;
-      --phonepe-color: #7c3aed;
-      --paytm-color: #06b6d4;
-      --bhim-color: #f97316;
-      --other-color: #6b7280;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(99, 60, 220, 0.35) 0%, transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(30, 100, 220, 0.3) 0%, transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(220, 60, 150, 0.15) 0%, transparent 50%),
-        #08080c;
-      background-size: 200% 200%;
-      animation: gradientShift 15s ease infinite;
-      color: var(--text-primary);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-
-    @keyframes gradientShift {
-      0%, 100% { background-position: 0% 0%; }
-      50% { background-position: 100% 100%; }
-    }
-
-    h1, h2, h3 {
-      font-family: 'Poppins', sans-serif;
-    }
-
-    .app-layout {
+    .nav-icon-text {
       display: flex;
-      min-height: 100vh;
-    }
-
-    .stat-icon{
-    width:52px;
-    height:52px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:1.4rem;
-    border-radius:14px;
-    background:rgba(255,255,255,.08);
-    margin-bottom:12px;
-    }
-
-    .sidebar {
-      width: 260px;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      font-size: 1rem;
+      font-weight: 600;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      display: flex;
-      flex-direction: column;
-      padding: 24px 16px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      z-index: 200;
+      color: currentColor;
     }
 
-    .sidebar-brand h1 {
-      font-size: 1.25rem;
-      color: var(--text-primary);
+    .sidebar-nav-item svg,
+    .nav-icon-text {
+      flex-shrink: 0 !important;
+      width: 20px !important;
+      height: 20px !important;
+      min-width: 20px;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    #page-add-transaction .content-card,
+    #page-about .content-card,
+    #page-profile .profile-card {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .custom-select-trigger {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #1c1c1e;
+      color: #98989d;
+      cursor: pointer;
+      box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.3);
+      transition: box-shadow 200ms ease;
+    }
+
+    .custom-select-trigger:hover,
+    .custom-select-trigger.open {
+      color: #f5f5f7;
+    }
+
+    .custom-select-options {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #2c2c2e;
+      border: none;
+      border-radius: 14px;
+      z-index: 9999;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    .custom-select-options.open {
+      display: block;
+    }
+
+    .custom-option,
+    .custom-option-old {
+      padding: 12px 16px;
+      color: #f5f5f7;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 150ms ease;
+    }
+
+    .custom-option:hover,
+    .custom-option-old:hover {
+      background: #3a3a3c;
+    }
+
+    .custom-option.selected {
+      color: #30d158;
       font-weight: 600;
     }
 
-    .branding-credit {
-      font-size: 11px;
-      color: var(--text-secondary);
-      opacity: 0.55;
-      margin-top: 2px;
-      font-weight: 400;
-      display: block;
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 32px;
-    }
-
-    .sidebar-nav-item {
-      display: block;
-      padding: 12px 16px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      transition: background-color 0.2s, color 0.2s;
-      border: none;
-      background: none;
-      width: 100%;
-      text-align: left;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .sidebar-nav-item:hover {
-      background-color: rgba(59, 130, 246, 0.15);
-      color: var(--text-primary);
-    }
-
-    .sidebar-nav-item.active {
-      background-color: rgba(59, 130, 246, 0.25);
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .sidebar-spacer {
-      flex: 1;
-    }
-
-    .sidebar-signout {
-      margin-top: 16px;
-    }
-
-    .sidebar-overlay {
-      display: none;
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 250;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      color: var(--text-primary);
-      cursor: pointer;
-      padding: 10px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mobile-menu-btn svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .main-content {
-      flex: 1;
-      margin-left: 260px;
-      padding: 24px;
-      width: calc(100% - 260px);
-    }
-
-    .main-content-inner {
-    width: 95%;
-    max-width: 1400px;
-    margin: 0 auto;
-    }
-    .content-toolbar {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      margin-bottom: 20px;
-      min-height: 44px;
-    }
-
-    .page-section {
-      display: none;
-    }
-
-    .page-section.active {
-      display: block;
-    }
-
     .demo-badge {
-      background-color: var(--accent);
+      background: linear-gradient(135deg, #30d158, #25a244);
       color: white;
       font-size: 0.75rem;
+      font-weight: 600;
       padding: 2px 8px;
-      border-radius: 4px;
+      border-radius: 6px;
       margin-left: 8px;
     }
 
     .profile-card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: #2c2c2e;
       border-radius: 20px;
       padding: 24px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
+      border: none;
     }
 
     .profile-header {
@@ -413,35 +142,38 @@
       gap: 16px;
       margin-bottom: 24px;
       padding-bottom: 24px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .avatar {
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background-color: var(--accent);
+      background: linear-gradient(135deg, #30d158, #25a244);
+      color: white;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.5rem;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(48, 209, 88, 0.3);
     }
 
     .profile-info h2 {
       font-size: 1.5rem;
       margin-bottom: 4px;
+      color: #f5f5f7;
     }
 
     .profile-info .username {
-      color: var(--text-secondary);
+      color: #98989d;
     }
 
     .profile-field {
       display: flex;
       justify-content: space-between;
-      padding: 16px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .profile-field:last-child {
@@ -449,94 +181,51 @@
     }
 
     .field-label {
-      color: var(--text-secondary);
+      color: #98989d;
+      font-size: 0.9rem;
     }
 
     .field-value {
       font-weight: 500;
-    }
-
-    .stats-grid{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:20px;
-    margin-top:10px;
-    }
-
-    .stat-card{
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,.08);
-        border-radius:18px;
-    
-        padding:24px;
-    
-        transition:.25s ease;
-    
-        display:flex;
-        flex-direction:column;
-        gap:8px;
-    }
-
-    .stat-card:hover{
-        transform:translateY(-4px);
-        border-color:rgba(255,255,255,.18);
-        box-shadow:0 12px 28px rgba(0,0,0,.25);
-    }
-
-    .stat-card.full-width {
-      grid-column: 1 / -1;
-    }
-
-    .stat-card.danger .stat-value {
-      color: var(--error);
-    }
-
-    .stat-value{
-    font-size:2rem;
-    font-weight:700;
-    color:#fff;
-    }
-
-    .stat-card.success .stat-value {
-      color: var(--success);
-    }
-
-    .stat-label{
-    font-size:.95rem;
-    color:var(--text-secondary);
+      color: #f5f5f7;
     }
 
     .content-card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: #2c2c2e;
       border-radius: 20px;
       padding: 28px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.4), -2px -2px 6px rgba(255, 255, 255, 0.04);
+      border: none;
     }
 
     .content-card h2 {
       font-size: 1.5rem;
       margin-bottom: 16px;
-      color: var(--text-primary);
+      color: #f5f5f7;
     }
 
     .content-card h3 {
       font-size: 1.2rem;
       margin-top: 24px;
       margin-bottom: 12px;
-      color: var(--text-primary);
+      color: #f5f5f7;
+    }
+
+    .content-card h4 {
+      font-size: 1.05rem;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      color: #f5f5f7;
     }
 
     .content-card p {
-      color: var(--text-secondary);
+      color: #98989d;
       margin-bottom: 12px;
     }
 
     .content-card ul,
     .content-card ol {
-      color: var(--text-secondary);
+      color: #98989d;
       margin-left: 24px;
       margin-bottom: 16px;
     }
@@ -547,541 +236,62 @@
     }
 
     .signature {
-      color: var(--accent);
-      font-weight: 500;
+      color: #30d158;
+      font-weight: 600;
       margin-top: 24px;
     }
 
     .section-divider {
       height: 1px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
       margin: 24px 0;
     }
 
-    .search-bar {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* ===========================
-       Dashboard Layout
-    =========================== */
-         
-    .dashboard-hero{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:30px;
-}
-
-.hero-text{
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-}
-
-      .page-title{
-        font-size:2rem;
-        font-weight:700;
-        color:#fff;
-        margin-bottom:6px;
-      }
-    
-    .dashboard-subtitle{
-        color:var(--text-secondary);
-        font-size:1rem;
-    }
-    
-    /* ===========================
-       Quick Actions
-    =========================== */
-    
-    .dashboard-actions-section{
-        margin-top:32px;
-    }
-    
-    .dashboard-actions-section h3{
-        color:var(--text-secondary);
-        font-size:1rem;
-        margin-bottom:16px;
-    }
-    
-    .dashboard-actions{
-        display:flex;
-        gap:14px;
-        flex-wrap:wrap;
-    }
-
-.dashboard-content{
-    display:flex;
-    flex-direction:column;
-    gap:28px;
-    max-width:1000px;
-    width:100%;
-    margin:0 auto;
-    min-height:600px;
-} 
-        /* ===========================
-           Transaction Filters
-        =========================== */
-    
-        .transaction-filters{
-            display:flex;
-            align-items:center;
-        gap:14px;
-        flex-wrap:wrap;
-        margin-bottom:22px;
-    }
-
-    .filter-search{
-    flex:1;
-    min-width:400px;
-    max-width:520px;
-    }
-
-    .filter-group{
-        display:flex;
-        align-items:center;
-    }
-
     .search-input {
-      flex: 1;
-      min-width: 400px;
-      padding: 12px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      font-size: 1rem;
+      width: 100%;
+      background: #2c2c2e;
+      border: none;
+      border-radius: 14px;
+      box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(255, 255, 255, 0.03);
+      padding: 14px 18px;
+      color: #f5f5f7;
+      font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s, background-color 0.2s;
+      transition: box-shadow 200ms ease;
+    }
+
+    .search-input::placeholder {
+      color: #98989d;
     }
 
     .search-input:focus {
-      border-color: var(--accent);
-      background-color: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(48, 209, 88, 0.4);
     }
 
-    .btn {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 1rem;
-      font-weight: 500;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background-color: var(--accent);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--glass-bg-light);
-      color: var(--text-primary);
-      border: 1px solid var(--glass-border);
-    }
-
-    .btn-secondary:hover {
-      background-color: rgba(51, 51, 51, 0.8);
-    }
-
-    .btn-danger {
-      background-color: var(--error);
-      color: white;
-    }
-
-    .btn-danger:hover {
-      background-color: #dc2626;
-    }
-
-    .transactions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.transaction-filters select{
-
-    height:48px;
-    min-width:145px;
-    padding:0 16px;
-    border-radius:14px;
-    border:1px solid rgba(255,255,255,.12);
-    background:rgba(255,255,255,.06);
-    color:#fff;
-    font-size:.95rem;
-    cursor:pointer;
-    transition:.25s;
-    backdrop-filter:blur(12px);
-}
-
-.transaction-filters select:hover{
-
-    border-color:#4f8cff;
-}
-
-.transaction-filters select:focus{
-
-    outline:none;
-    border-color:#4f8cff;
-    box-shadow:0 0 0 3px rgba(79,140,255,.18);
-}
-
-.transaction-filters option{
-
-    background:#22243a;
-    color:#fff;
-}
-
-#clearFiltersBtn{
-
-    height:48px;
-    padding:0 18px;
-    border-radius:14px;
-}
-
-    .transaction-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 20px;
-      padding: 18px;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      position: relative;
-      z-index: 1;
-    }
-
-    .transaction-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-      border-color: var(--accent);
-    }
-
-    .transaction-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-
-    .transaction-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .transaction-amount {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--success);
-    }
-
-    .transaction-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      margin-top: 10px;
-    }
-
-    .transaction-meta span {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .payment-badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .payment-badge.gpay { background-color: var(--gpay-color); color: white; }
-    .payment-badge.phonepe { background-color: var(--phonepe-color); color: white; }
-    .payment-badge.paytm { background-color: var(--paytm-color); color: white; }
-    .payment-badge.bhim { background-color: var(--bhim-color); color: white; }
-    .payment-badge.other { background-color: var(--other-color); color: white; }
-
-    /* Transaction Type Toggle */
     .transaction-type-section {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .transaction-type-label {
       display: block;
-      margin-bottom: 10px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .transaction-type-toggle {
-      display: flex;
-      gap: 12px;
-    }
-
-    .type-toggle-btn {
-      flex: 1;
-      padding: 14px 20px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 2px solid transparent;
-      background: transparent;
-    }
-
-    .type-toggle-btn.spent {
-      border-color: var(--error);
-      color: var(--error);
-    }
-
-    .type-toggle-btn.spent.active {
-      background: var(--error);
-      color: white;
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
-    }
-
-    .type-toggle-btn.received {
-      border-color: var(--success);
-      color: var(--success);
-    }
-
-    .type-toggle-btn.received.active {
-      background: var(--success);
-      color: white;
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
-    }
-
-    .type-toggle-btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .type-toggle-btn.active:hover {
-      transform: none;
-    }
-
-    /* Conditional field animations */
-    .conditional-field {
-      overflow: hidden;
-      max-height: 200px;
-      opacity: 1;
-      transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
-    }
-
-    .conditional-field.hidden {
-      max-height: 0;
-      opacity: 0;
-      margin-bottom: 0 !important;
-      margin-top: 0 !important;
-      pointer-events: none;
-    }
-
-    /* Transaction type badge */
-    .type-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      margin-left: 8px;
-      vertical-align: middle;
-    }
-
-    .type-badge.spent {
-      background: rgba(239, 68, 68, 0.15);
-      color: #ef4444;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .type-badge.received {
-      background: rgba(34, 197, 94, 0.15);
-      color: #22c55e;
-      border: 1px solid rgba(34, 197, 94, 0.3);
-    }
-
-    .payment-badge.fallback {
-      background-color: var(--bg-tertiary);
-      color: var(--text-primary);
-    }
-
-    .has-image {
-      color: var(--accent);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-secondary);
-    }
-
-    .empty-state h2 {
       margin-bottom: 8px;
-      color: var(--text-primary);
-    }
-
-    /* Modal styles */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 1000;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      animation: fadeIn 280ms ease-out;
-    }
-
-    .modal-overlay.closing {
-      animation: fadeOut 200ms ease-out forwards;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes fadeOut {
-      from { opacity: 1; }
-      to { opacity: 0; }
-    }
-
-    .modal {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 20px;
-      width: 100%;
-      max-width: 500px;
-      max-height: calc(100vh - 40px);
-      overflow-y: auto;
-      position: relative;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      animation: modalSlideIn 280ms ease-out;
-    }
-
-    .modal-overlay.closing .modal {
-      animation: modalSlideOut 200ms ease-out forwards;
-    }
-
-    @keyframes modalSlideIn {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    @keyframes modalSlideOut {
-      from {
-        opacity: 1;
-        transform: scale(1);
-      }
-      to {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .modal-header h2 {
-      font-size: 1.25rem;
+      font-weight: 500;
+      color: #98989d;
+      font-size: 0.9rem;
     }
 
     .close-btn {
       background: none;
       border: none;
       font-size: 1.5rem;
-      color: var(--text-secondary);
+      color: #98989d;
       cursor: pointer;
       padding: 4px 8px;
       line-height: 1;
     }
 
     .close-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .modal-body {
-      padding: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      background-color: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
-      font-size: 1rem;
-      font-family: inherit;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: var(--accent);
-      background-color: rgba(255, 255, 255, 0.08);
+      color: #f5f5f7;
     }
 
     .form-group textarea {
@@ -1089,167 +299,36 @@
       min-height: 80px;
     }
 
-    .file-input-wrapper {
-      position: relative;
-    }
-
     .file-input-wrapper input[type="file"] {
       display: none;
     }
 
-    .file-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      border: 2px dashed var(--glass-border);
-      border-radius: 12px;
-      cursor: pointer;
-      color: var(--text-secondary);
-      transition: border-color 0.2s, color 0.2s;
-    }
-
-    .file-label:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
     .file-name {
       margin-top: 8px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
+      font-size: 0.85rem;
+      color: #98989d;
     }
 
-    .image-preview {
-      margin-top: 12px;
-      max-width: 100%;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .image-preview.show {
-      display: block;
-    }
-
-    /* Detail modal */
-    .detail-row {
-      display: flex;
-      margin-bottom: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .detail-row:last-child {
-      border-bottom: none;
-    }
-
-    .detail-label {
-      flex: 0 0 120px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .detail-value {
-      flex: 1;
-      color: var(--text-primary);
-    }
-
-    .detail-image {
-      width: 100%;
-      border-radius: 8px;
-      margin-top: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 20px;
-    }
-
-    .modal-actions .btn {
-      flex: 1;
-    }
-
-    /* Loading state */
     .loading {
       text-align: center;
       padding: 40px;
-      color: var(--text-secondary);
+      color: #98989d;
     }
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      .sidebar {
-        transform: translateX(-100%);
-        transition: transform 0.25s ease;
-      }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      .sidebar-overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 150;
-      }
-
-      .sidebar-overlay.active {
-        display: block;
-      }
-
-      .mobile-menu-btn {
-        display: flex;
-      }
-
-      .main-content {
-        margin-left: 0;
-        width: 100%;
-        padding: 16px;
-        padding-top: 64px;
-      }
-
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .search-bar {
-        flex-direction: column;
-      }
-
-      .transaction-meta {
-        flex-direction: column;
-        gap: 6px;
-      }
-
-      .detail-row {
-        flex-direction: column;
-        gap: 4px;
-      }
-
-      .detail-label {
-        flex: none;
-      }
-    }
-
-    /* Toast notification */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background-color: var(--bg-tertiary);
-      color: var(--text-primary);
-      padding: 12px 24px;
-      border-radius: 8px;
-      box-shadow: var(--shadow);
+      background-color: #2c2c2e;
+      color: #f5f5f7;
+      padding: 14px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
       z-index: 2000;
       opacity: 0;
-      transition: opacity 0.3s;
+      pointer-events: none;
+      transition: opacity 200ms ease;
     }
 
     .toast.show {
@@ -1257,20 +336,13 @@
     }
 
     .toast.success {
-      background-color: var(--success);
-    }
-
-    .toast.error {
-      background-color: var(--error);
-    }
-
-    .btn-edit {
-      background-color: var(--accent);
+      background-color: #25a244;
       color: white;
     }
 
-    .btn-edit:hover {
-      background-color: var(--accent-hover);
+    .toast.error {
+      background-color: #ff453a;
+      color: white;
     }
 
     .spinner {
@@ -1284,38 +356,17 @@
       margin-right: 8px;
     }
 
-    .filter-clear-btn{
-    height:48px;
-    padding:0 20px;
-    border:none;
-    border-radius:14px;
-    background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.12);
-    color:#fff;
-    cursor:pointer;
-    transition:.25s;
-    } 
-
-.filter-clear-btn:hover{
-    border-color:#4f8cff;
-    transform:translateY(-2px);
-    }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-
-    /* Mobile performance optimizations */
-    @media (max-width: 768px) {
-      .modal-overlay {
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-      }
-      .modal {
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-    }
   </style>
+    <!-- Vercel Speed Insights -->
+  <script>
+      window.si = window.si || function () {
+          (window.siq = window.siq || []).push(arguments);
+      };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body>
   <div class="app-layout">
@@ -1351,6 +402,14 @@
         <a href="/transactions" class="sidebar-nav-item" data-page="transactions">
           <span class="nav-icon-text">₹</span>
           Transactions
+        </a>
+        <a href="#" class="sidebar-nav-item" data-page="export">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export
         </a>
         <a href="/profile" class="sidebar-nav-item" data-page="profile">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1401,71 +460,92 @@
 
     <div class="transaction-filters">
 
-        <!-- Search -->
-        <div class="filter-search">
-            <input
-                type="text"
-                class="search-input"
-                id="searchInput"
-                placeholder="🔍 Search by title, notes, location..."
-            >
-        </div>
-
-        <!-- Transaction Type -->
-        <div class="filter-group">
-            <select id="transactionTypeFilter">
-                <option value="all">All Types</option>
-                <option value="spent">💸 Spent</option>
-                <option value="received">💰 Received</option>
-            </select>
-        </div>
-
-        <!-- Payment Method -->
-        <div class="filter-group">
-            <select id="paymentMethodFilter">
-                <option value="all">All Payments</option>
-                <option value="GPay">GPay</option>
-                <option value="Paytm">Paytm</option>
-                <option value="BHIM">BHIM</option>
-                <option value="POP UPI">POP UPI</option>
-                <option value="other">Other</option>
-            </select>
-        </div>
-
-        <!-- Month -->
-        <div class="filter-group">
-            <select id="monthFilter">
-                <option value="all">All Months</option>
-                <option value="1">January</option>
-                <option value="2">February</option>
-                <option value="3">March</option>
-                <option value="4">April</option>
-                <option value="5">May</option>
-                <option value="6">June</option>
-                <option value="7">July</option>
-                <option value="8">August</option>
-                <option value="9">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-            </select>
-        </div>
-
-        <!-- Year -->
-        <div class="filter-group">
-            <select id="yearFilter">
-                <option value="all">All Years</option>
-            </select>
-        </div>
-
-        <!-- Clear Filters -->
-        <div class="filter-group">
-            <button
-                id="clearFiltersBtn"
-                class="filter-clear-btn">
-                Clear
+        <!-- Search Bar Row (Search Input + Mobile Filter Toggle Button) -->
+        <div class="search-bar-row">
+            <div class="filter-search">
+                <input
+                    type="text"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="🔍 Search by title, notes, location..."
+                >
+            </div>
+            <button type="button" class="mobile-filter-btn" id="mobileFilterBtn" aria-label="Open filters">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span class="filter-badge" id="filterBadge"></span>
             </button>
-          </div>
+        </div>
+
+        <!-- Filter Panel (Bottom Sheet for Mobile, Inline for Desktop) -->
+        <div class="filter-panel-overlay" id="filterPanelOverlay"></div>
+        <div class="filter-panel" id="filterPanel">
+            <div class="filter-panel-header">
+                <h3>Filters</h3>
+                <button type="button" class="filter-panel-close" id="closeFilterPanel" aria-label="Close filters">&times;</button>
+            </div>
+
+            <div class="filter-panel-body">
+                <!-- Transaction Type -->
+                <div class="filter-group">
+                    <label class="filter-label">Transaction Type</label>
+                    <select id="transactionTypeFilter">
+                        <option value="all">All Types</option>
+                        <option value="spent">💸 Spent</option>
+                        <option value="received">💰 Received</option>
+                    </select>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="filter-group">
+                    <label class="filter-label">Payment Method</label>
+                    <select id="paymentMethodFilter">
+                        <option value="all">All Payments</option>
+                        <option value="GPay">GPay</option>
+                        <option value="Paytm">Paytm</option>
+                        <option value="BHIM">BHIM</option>
+                        <option value="POP UPI">POP UPI</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Month -->
+                <div class="filter-group">
+                    <label class="filter-label">Month</label>
+                    <select id="monthFilter">
+                        <option value="all">All Months</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <!-- Year -->
+                <div class="filter-group">
+                    <label class="filter-label">Year</label>
+                    <select id="yearFilter">
+                        <option value="all">All Years</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="filter-panel-actions">
+                <button type="button" id="clearFiltersBtn" class="filter-clear-btn">Clear</button>
+                <button type="button" id="applyFiltersBtn" class="btn btn-primary filter-apply-btn">Apply</button>
+            </div>
+        </div>
+
     </div>
     <div class="transactions-list" id="transactionsList">
         <div class="loading">Loading transactions...</div>
@@ -1499,8 +579,8 @@
               </div>
 
               <div class="form-group">
-                <label for="datetime">Date & Time *</label>
-                <input type="datetime-local" id="datetime" required>
+                <label for="datetime">Date *</label>
+                <input type="date" id="datetime" required>
               </div>
 
               <!-- Conditional fields for 'spent' transactions only -->
@@ -1541,13 +621,13 @@
               </div>
 
               <div class="form-group">
-                <label>Image/Screenshot</label>
+                <label>Receipt</label>
                 <div class="file-input-wrapper">
                   <input type="file" id="image" accept="image/*">
-                  <label for="image" class="file-label">Click to upload image (optional)</label>
+                  <label for="image" class="file-label">Click to upload receipt (optional)</label>
                 </div>
                 <div class="file-name" id="fileName"></div>
-                <img class="image-preview" id="imagePreview" alt="Preview">
+                <img class="image-preview" id="imagePreview" alt="Receipt preview">
               </div>
 
               <div class="modal-actions">
@@ -1557,53 +637,90 @@
             </form>
           </div>
         </section>
+            
+              <section id="page-about" class="page-section">
+                <div class="content-card">
+                  <h2>About Transaction Journal</h2>
 
-        <section id="page-about" class="page-section">
-          <div class="content-card">
-            <h2>About Transaction Journal</h2>
-            <p>Transaction Journal helps you keep track of your daily transactions in one place.</p>
-            <p>Instead of searching through screenshots, bank statements, or payment apps, you can save:</p>
-            <ul>
-              <li>Transaction amount</li>
-              <li>Date & time</li>
-              <li>Payment method</li>
-              <li>Location</li>
-              <li>Notes</li>
-              <li>Receipt screenshots</li>
-            </ul>
-            <p>The goal is simple: make it easy to remember where, when, and why a payment was made.</p>
+    <p>
+        Transaction Journal is a simple personal finance management application
+        designed to help you record, organize, and review your daily transactions
+        in one place.
+    </p>
 
-            <div class="section-divider"></div>
+    <h3>🚀 How to Use</h3>
 
-            <h3>Features</h3>
-            <ul>
-              <li>Save transaction details</li>
-              <li>Upload payment screenshots</li>
-              <li>Search transactions</li>
-              <li>Track payment methods</li>
-              <li>Access records from any device</li>
-              <li>Secure user accounts</li>
-            </ul>
+    <h4>🧪 Demo Account</h4>
+    <p>
+        Want to try the application without creating an account?
+        Use the <strong>Demo Login</strong> option on the login page.
+        The demo account lets you explore the application's features and
+        create, edit, and delete transactions for testing.
+    </p>
 
-            <div class="section-divider"></div>
+    <h4>➕ Add a Transaction</h4>
+    <ol>
+        <li>Open <strong>Add Transaction</strong>.</li>
+        <li>Select <strong>Spent</strong> or <strong>Received</strong>.</li>
+        <li>Enter the transaction details.</li>
+        <li>Select a payment method:
+            <strong>GPay, Paytm, BHIM, POP UPI</strong>, or
+            <strong>Other</strong>.
+        </li>
+        <li>Optionally upload a receipt.</li>
+        <li>Add notes and transaction location if required.</li>
+        <li>Click <strong>Save Transaction</strong>.</li>
+    </ol>
 
-            <h3>Why I Built This</h3>
-            <p>Many payments are forgotten after a few days. I wanted a simple way to store transaction information along with notes and receipts so everything stays organized.</p>
-            <p class="signature">Built by Nirav</p>
+    <h4>📂 View Transactions</h4>
+    <p>
+        Open the <strong>Transactions</strong> section to view your saved
+        transactions. You can search using the transaction title, notes,
+        or location.
+    </p>
 
-            <div class="section-divider"></div>
+    <h4>🔎 Filter Transactions</h4>
+    <p>
+        Use the available filters to quickly find specific transactions:
+    </p>
 
-            <h3>How to Add a Transaction</h3>
-            <ol>
-              <li>Click on + Add Transaction</li>
-              <li>Enter a transaction title & amount.</li>
-              <li>Select the date and time.</li>
-              <li>Choose the payment method.</li>
-              <li>Enter the location (optional) & Add notes (optional).</li>
-              <li>Upload a receipt or payment screenshot (optional).</li>
-              <li>Click Save Transaction.</li>
-              <li>Your transaction will appear in the dashboard and can be searched later.</li>
-            </ol>
+    <ul>
+        <li><strong>Transaction Type:</strong> Spent or Received</li>
+        <li><strong>Payment Method:</strong> GPay, Paytm, BHIM, POP UPI, or Other</li>
+        <li><strong>Month:</strong> Select a specific month</li>
+        <li><strong>Year:</strong> Select a specific year</li>
+    </ul>
+
+    <h4>✏️ Edit or Delete</h4>
+    <ol>
+        <li>Open the <strong>Transactions</strong> section.</li>
+        <li>Select the transaction you want to manage.</li>
+        <li>Use <strong>Edit</strong> to update its details.</li>
+        <li>Use <strong>Delete</strong> to permanently remove it.</li>
+    </ol>
+
+    <h4>📊 Dashboard</h4>
+    <p>
+        The <strong>Dashboard</strong> provides a quick overview of your
+        transactions, including total transactions, total spending,
+        total received amount, and payment method information.
+    </p>
+
+    <h4>👤 Profile</h4>
+    <p>
+        The <strong>Profile</strong> section displays your account information
+        and membership details.
+    </p>
+          </div>
+        </section>
+        <section id="page-export" class="page-section">
+          <div class="coming-soon-container">
+            <div class="coming-soon-icon">📦</div>
+            <h2 class="coming-soon-title">Export Coming Soon</h2>
+            <p class="coming-soon-text">
+              We're working on letting you export your transactions 
+              to CSV, Excel, and PDF. Check back soon!
+            </p>
           </div>
         </section>
       </div>
@@ -1630,8 +747,8 @@
           </div>
 
           <div class="form-group">
-            <label for="datetimeOld">Date & Time *</label>
-            <input type="datetime-local" id="datetimeOld">
+            <label for="datetimeOld">Date *</label>
+            <input type="date" id="datetimeOld">
           </div>
 
           <div class="form-group">
@@ -1670,13 +787,13 @@
           </div>
 
           <div class="form-group">
-            <label>Image/Screenshot</label>
+            <label>Receipt</label>
             <div class="file-input-wrapper">
               <input type="file" id="imageOld" accept="image/*">
-              <label for="imageOld" class="file-label">Click to upload image (optional)</label>
+              <label for="imageOld" class="file-label">Click to upload receipt (optional)</label>
             </div>
             <div class="file-name" id="fileNameOld"></div>
-            <img class="image-preview" id="imagePreviewOld" alt="Preview">
+            <img class="image-preview" id="imagePreviewOld" alt="Receipt preview">
           </div>
 
           <div class="modal-actions">
@@ -1731,7 +848,7 @@
     const spentOnlyFields = document.getElementById('spentOnlyFields');
 
     // Transaction Type Toggle
-    function setTransactionType(type) {
+    function setTransactionType(type, markChanged = true) {
       transactionTypeInput.value = type;
 
       if (type === 'spent') {
@@ -1739,19 +856,17 @@
         receivedBtn.classList.remove('active');
         spentOnlyFields.style.display = 'block';
         document.getElementById('locationGroup').style.display = 'block';
-        // Set payment_method as required
-        document.getElementById('payment_method').required = true;
       } else {
         spentBtn.classList.remove('active');
         receivedBtn.classList.add('active');
         spentOnlyFields.style.display = 'block';
         document.getElementById('locationGroup').style.display = 'none';
-        // Remove required from payment_method for received transactions
-        document.getElementById('payment_method').required = true;
         document.getElementById('other_payment_group').style.display = 'none';
         document.getElementById('location').value = '';
       }
-      formHasChanges = true;
+      if (markChanged) {
+        formHasChanges = true;
+      }
     }
 
     if (spentBtn && receivedBtn) {
@@ -1814,6 +929,7 @@ document.addEventListener('click', () => {
       dashboard: 'Dashboard - Transaction Journal',
       'add-transaction': 'Add Transaction - Transaction Journal',
       transactions: 'Transactions - Transaction Journal',
+      export: 'Export - Transaction Journal',
       profile: 'Profile - Transaction Journal',
       about: 'About - Transaction Journal'
     };
@@ -1823,6 +939,7 @@ document.addEventListener('click', () => {
       '/dashboard': 'dashboard',
       '/add-transaction': 'add-transaction',
       '/transactions': 'transactions',
+      '/export': 'export',
       '/profile': 'profile',
       '/about': 'about'
     };
@@ -1831,7 +948,8 @@ document.addEventListener('click', () => {
 
     // Initialize
     document.addEventListener('DOMContentLoaded', async () => {
-      await checkAuth();
+      const isAuthenticated = await checkAuth();
+      if (!isAuthenticated) return;
       setDefaultDateTime();
       setupNavigation();
       setupMobileMenu();
@@ -1921,6 +1039,10 @@ document.addEventListener('click', () => {
       } else if (page === 'transactions') {
         console.log('showPage: transactions selected, fetching transactions...');
         fetchTransactions(searchInput.value);
+      } else if (page === 'add-transaction') {
+        if (window.checkAndApplySharedImage) {
+          window.checkAndApplySharedImage();
+        }
       }
       console.log('showPage end:', page);
     }
@@ -2079,6 +1201,17 @@ document.addEventListener('click', () => {
                 </div>
               </div>
 
+              <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
+                <div class="stat-card" style="box-shadow: var(--card-shadow); padding: 20px;">
+                  <div class="stat-label">Total Transactions</div>
+                  <div class="stat-value">${stats ? stats.transactionCount : 0}</div>
+                </div>
+                <div class="stat-card" style="box-shadow: var(--card-shadow); padding: 20px;">
+                  <div class="stat-label">Total Spent</div>
+                  <div class="stat-value gradient-amount">₹${stats && stats.totalSpent !== undefined ? Number(stats.totalSpent).toFixed(2) : '0.00'}</div>
+                </div>
+              </div>
+
               <div class="profile-field">
                 <span class="field-label">Name</span>
                 <span class="field-value">${escapeHtml(user.name)}</span>
@@ -2123,10 +1256,12 @@ document.addEventListener('click', () => {
         const response = await fetch('/api/auth/me');
         if (!response.ok) {
           window.location.href = '/login';
-          return;
+          return false;
         }
+        return true;
       } catch (error) {
         window.location.href = '/login';
+        return false;
       }
     }
 
@@ -2141,15 +1276,30 @@ document.addEventListener('click', () => {
       }
     });
 
-    // Set default datetime to now
+    function parseTransactionDate(dateStr) {
+      if (!dateStr) return new Date(NaN);
+      const datePart = String(dateStr).slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+        const [year, month, day] = datePart.split('-').map(Number);
+        return new Date(year, month - 1, day);
+      }
+      return new Date(dateStr);
+    }
+
+    function toDateInputValue(dateStr) {
+      if (!dateStr) return '';
+      return String(dateStr).slice(0, 10);
+    }
+
+    // Set default date to today
     function setDefaultDateTime() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset();
-  const localTime = new Date(now.getTime() - offset * 60000);
-  const localISOString = localTime.toISOString().slice(0, 16);
-  datetimeInput.value = localISOString;
-  datetimeInput.max = localISOString;
-}
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localTime = new Date(now.getTime() - offset * 60000);
+      const localDate = localTime.toISOString().slice(0, 10);
+      datetimeInput.value = localDate;
+      datetimeInput.max = localDate;
+    }
 
     // Fetch all transactions
     async function fetchTransactions(search = '') {
@@ -2195,33 +1345,39 @@ document.addEventListener('click', () => {
     }
     
     async function loadYearFilter() {
-    try {
+      try {
         const response = await fetch('/api/transactions/years');
 
         if (!response.ok) {
-            throw new Error('Failed to load years');
+          if (response.status === 401) {
+            return;
+          }
+          throw new Error('Failed to load years');
         }
 
         const years = await response.json();
 
         const yearFilter = document.getElementById('yearFilter');
+        if (!yearFilter) return;
 
         yearFilter.innerHTML = `
             <option value="all">All Years</option>
         `;
 
         years.forEach(y => {
+          if (y && y.year) {
             yearFilter.innerHTML += `
                 <option value="${y.year}">
                     ${y.year}
                 </option>
             `;
+          }
         });
 
-    } catch (err) {
+      } catch (err) {
         console.error(err);
+      }
     }
-}
     // Render transactions list
     function renderTransactions() {
   if (transactions.length === 0) {
@@ -2237,7 +1393,7 @@ document.addEventListener('click', () => {
   // Group transactions by month
   const groups = {};
   transactions.forEach(t => {
-    const date = new Date(t.datetime);
+    const date = parseTransactionDate(t.datetime);
     const key = date.toLocaleDateString('en-IN', { 
       month: 'long', 
       year: 'numeric' 
@@ -2255,19 +1411,25 @@ document.addEventListener('click', () => {
         const typeLabel = txType === 'received' ? 'Received' : 'Spent';
         return `
         <div class="transaction-card" data-id="${t.id}">
-          <div class="transaction-header">
+          <div class="transaction-row-1">
             <div class="transaction-title">${escapeHtml(t.title)}<span class="type-badge ${txType}">${typeEmoji} ${typeLabel}</span></div>
             <div class="transaction-amount">${formatAmount(t.amount)}</div>
           </div>
           <div class="transaction-meta">
-            <span>${formatDate(t.datetime)}</span>
-            ${txType === 'spent' ? `<span class="payment-badge ${getPaymentBadgeClass(t.payment_method)}">${t.payment_method}</span>` : ''}
-            ${t.location && txType === 'spent' ? `<span>${escapeHtml(t.location)}</span>` : ''}
-            ${t.image_url ? '<span class="has-image">Has Image</span>' : ''}
+            <span class="transaction-date">${formatDate(t.datetime)}</span>
+            <div class="transaction-meta-right">
+              ${txType === 'spent' && t.payment_method ? `<span class="payment-badge ${getPaymentBadgeClass(t.payment_method)}">${escapeHtml(t.payment_method)}</span>` : ''}
+              ${t.image_url ? '<span class="has-image-icon" title="Has attachment">📎</span>' : ''}
+            </div>
           </div>
+          ${t.location ? `
+          <div class="transaction-row-3">
+            <span class="transaction-location">📍 ${escapeHtml(t.location)}</span>
+          </div>
+          ` : ''}
         </div>
       `;
-    }).join('')}
+      }).join('')}
     </div>
   `).join('');
 
@@ -2288,13 +1450,11 @@ document.addEventListener('click', () => {
 
     // Format date
     function formatDate(dateStr) {
-      const date = new Date(dateStr);
+      const date = parseTransactionDate(dateStr);
       return date.toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        year: 'numeric'
       });
     }
 
@@ -2303,6 +1463,8 @@ document.addEventListener('click', () => {
       const classes = {
         'GPay': 'gpay',
         'PhonePe': 'phonepe',
+        'Pay UPI': 'phonepe',
+        'POP UPI': 'phonepe',
         'Paytm': 'paytm',
         'BHIM': 'bhim'
       };
@@ -2317,6 +1479,61 @@ document.addEventListener('click', () => {
       return div.innerHTML;
     }
 
+    // Mobile Filter Panel & Active Filter Badge Handling
+    const mobileFilterBtn = document.getElementById('mobileFilterBtn');
+    const filterPanel = document.getElementById('filterPanel');
+    const filterPanelOverlay = document.getElementById('filterPanelOverlay');
+    const closeFilterPanel = document.getElementById('closeFilterPanel');
+    const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+    const filterBadge = document.getElementById('filterBadge');
+
+    function updateFilterBadge() {
+      const typeVal = document.getElementById('transactionTypeFilter').value;
+      const paymentVal = document.getElementById('paymentMethodFilter').value;
+      const monthVal = document.getElementById('monthFilter').value;
+      const yearVal = document.getElementById('yearFilter').value;
+
+      let activeCount = 0;
+      if (typeVal !== 'all') activeCount++;
+      if (paymentVal !== 'all') activeCount++;
+      if (monthVal !== 'all') activeCount++;
+      if (yearVal !== 'all') activeCount++;
+
+      if (activeCount > 0) {
+        filterBadge.textContent = activeCount;
+        filterBadge.classList.add('active');
+        mobileFilterBtn.classList.add('has-active-filters');
+      } else {
+        filterBadge.textContent = '';
+        filterBadge.classList.remove('active');
+        mobileFilterBtn.classList.remove('has-active-filters');
+      }
+    }
+
+    function openMobileFilterPanel() {
+      if (filterPanel && filterPanelOverlay) {
+        filterPanel.classList.add('active');
+        filterPanelOverlay.classList.add('active');
+      }
+    }
+
+    function closeMobileFilterPanel() {
+      if (filterPanel && filterPanelOverlay) {
+        filterPanel.classList.remove('active');
+        filterPanelOverlay.classList.remove('active');
+      }
+    }
+
+    if (mobileFilterBtn) {
+      mobileFilterBtn.addEventListener('click', openMobileFilterPanel);
+    }
+    if (closeFilterPanel) {
+      closeFilterPanel.addEventListener('click', closeMobileFilterPanel);
+    }
+    if (filterPanelOverlay) {
+      filterPanelOverlay.addEventListener('click', closeMobileFilterPanel);
+    }
+
     // Search functionality
     searchInput.addEventListener('input', (e) => {
       clearTimeout(searchTimeout);
@@ -2326,24 +1543,46 @@ document.addEventListener('click', () => {
     });
     
     document.getElementById('transactionTypeFilter').addEventListener('change', () => {
-    fetchTransactions(searchInput.value);
+      updateFilterBadge();
+      if (window.innerWidth > 768) {
+        fetchTransactions(searchInput.value);
+      }
     });
     document.getElementById('paymentMethodFilter').addEventListener('change', () => {
-    fetchTransactions(searchInput.value);
+      updateFilterBadge();
+      if (window.innerWidth > 768) {
+        fetchTransactions(searchInput.value);
+      }
     });
     document.getElementById('monthFilter').addEventListener('change', () => {
-    fetchTransactions(searchInput.value);
+      updateFilterBadge();
+      if (window.innerWidth > 768) {
+        fetchTransactions(searchInput.value);
+      }
     });
     document.getElementById('yearFilter').addEventListener('change', () => {
-    fetchTransactions(searchInput.value);
+      updateFilterBadge();
+      if (window.innerWidth > 768) {
+        fetchTransactions(searchInput.value);
+      }
     });
+
+    if (applyFiltersBtn) {
+      applyFiltersBtn.addEventListener('click', () => {
+        updateFilterBadge();
+        fetchTransactions(searchInput.value);
+        closeMobileFilterPanel();
+      });
+    }
+
     document.getElementById('clearFiltersBtn').addEventListener('click', () => {
-    document.getElementById('searchInput').value = '';
-    document.getElementById('transactionTypeFilter').value = 'all';
-    document.getElementById('paymentMethodFilter').value = 'all';
-    document.getElementById('monthFilter').value = 'all';
-    document.getElementById('yearFilter').value = 'all';
-    fetchTransactions('');
+      document.getElementById('searchInput').value = '';
+      document.getElementById('transactionTypeFilter').value = 'all';
+      document.getElementById('paymentMethodFilter').value = 'all';
+      document.getElementById('monthFilter').value = 'all';
+      document.getElementById('yearFilter').value = 'all';
+      updateFilterBadge();
+      fetchTransactions('');
     });
 
 
@@ -2351,19 +1590,21 @@ document.addEventListener('click', () => {
       editingTransactionId = null;
       setDefaultDateTime();
       transactionForm.reset();
+      imageInput.value = '';
+      imagePreview.src = '';
       imagePreview.classList.remove('show');
       fileName.textContent = '';
       otherPaymentMethod.value = '';
       otherPaymentGroup.style.display = 'none';
+      document.getElementById('payment_method').value = '';
       submitBtn.disabled = false;
       submitBtn.innerHTML = 'Save Transaction';
       if (document.getElementById('pageFormTitle')) {
         document.getElementById('pageFormTitle').textContent = 'Add Transaction';
       }
-      formHasChanges = false;
 
-      // Reset transaction type to 'spent'
-      setTransactionType('spent');
+      // Reset transaction type to 'spent' without marking formHasChanges = true
+      setTransactionType('spent', false);
 
       const paymentSelected = document.getElementById('paymentSelected');
       if (paymentSelected) {
@@ -2371,6 +1612,9 @@ document.addEventListener('click', () => {
         paymentSelected.style.color = '';
       }
       document.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+
+      // Crucial: reset formHasChanges to false at the very end of reset
+      formHasChanges = false;
     }
 
     // Open add page
@@ -2435,6 +1679,93 @@ document.addEventListener('click', () => {
       if (e.target === detailModal) closeModal(detailModal);
     });
 
+    async function loadImageFromFile(file) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          return await createImageBitmap(file);
+        } catch (_) {
+          // Fall back to Image element for unsupported formats
+        }
+      }
+
+      const url = URL.createObjectURL(file);
+      try {
+        return await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = reject;
+          image.src = url;
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function compressReceiptImage(file) {
+      const MAX_SIDE = 1600;
+      const MAX_BYTES = 900 * 1024;
+      const MIN_QUALITY = 0.55;
+
+      if (!file || !file.type.startsWith('image/')) {
+        return file;
+      }
+
+      try {
+        const source = await loadImageFromFile(file);
+        const srcWidth = source.width;
+        const srcHeight = source.height;
+        if (!srcWidth || !srcHeight) {
+          return file;
+        }
+
+        const scale = Math.min(1, MAX_SIDE / Math.max(srcWidth, srcHeight));
+        const width = Math.round(srcWidth * scale);
+        const height = Math.round(srcHeight * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(source, 0, 0, width, height);
+        if (typeof source.close === 'function') {
+          source.close();
+        }
+
+        let quality = 0.85;
+        let blob = await new Promise((resolve) => {
+          canvas.toBlob(resolve, 'image/jpeg', quality);
+        });
+        if (!blob) {
+          return file;
+        }
+
+        while (blob.size > MAX_BYTES && quality > MIN_QUALITY) {
+          quality -= 0.07;
+          blob = await new Promise((resolve) => {
+            canvas.toBlob(resolve, 'image/jpeg', quality);
+          });
+          if (!blob) {
+            break;
+          }
+        }
+
+        if (scale === 1 && file.type === 'image/jpeg' && blob.size >= file.size) {
+          return file;
+        }
+
+        const baseName = (file.name || 'receipt').replace(/\.[^.]+$/, '');
+        return new File([blob], `${baseName}.jpg`, {
+          type: 'image/jpeg',
+          lastModified: Date.now()
+        });
+      } catch (err) {
+        console.warn('Receipt compression failed, uploading original:', err);
+        return file;
+      }
+    }
+
     // Image preview
     imageInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -2480,12 +1811,13 @@ if (paymentMethodSelect.value === 'Other') {
   formData.append('other_payment_method', otherPaymentMethod.value);
 }
 
-      const imageFile = imageInput.files[0];
-      if (imageFile) {
-        formData.append('image', imageFile);
-      }
-
       try {
+        const imageFile = imageInput.files[0];
+        if (imageFile) {
+          const compressedReceipt = await compressReceiptImage(imageFile);
+          formData.append('image', compressedReceipt, compressedReceipt.name);
+        }
+
         let response;
         if (editingTransactionId) {
           response = await fetch('/api/transactions/' + editingTransactionId, {
@@ -2500,13 +1832,15 @@ if (paymentMethodSelect.value === 'Other') {
         }
 
         if (response.ok) {
-          formHasChanges = false;
+          resetAddForm();
           showToast('Transaction saved successfully', 'success');
           navigateTo('transactions');
         } else if (response.status === 401) {
           window.location.href = '/login';
         } else if (response.status === 409) {
           showToast('Duplicate transaction detected', 'error');
+        } else if (response.status === 413) {
+          showToast('Receipt is still too large after compression. Try another photo.', 'error');
         } else {
           const error = await response.json();
           showToast(error.error || 'Failed to save transaction', 'error');
@@ -2525,6 +1859,15 @@ if (paymentMethodSelect.value === 'Other') {
     transactionForm.addEventListener('input', () => {
       formHasChanges = true;
     });
+
+    // Helper to optimize Cloudinary receipt image delivery
+    function getOptimizedImageUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      if (url.includes('/upload/') && !url.includes('/upload/f_auto')) {
+        return url.replace('/upload/', '/upload/f_auto,q_auto,w_800,c_limit/');
+      }
+      return url;
+    }
 
     // Show transaction detail
     async function showTransactionDetail(id) {
@@ -2555,7 +1898,7 @@ if (paymentMethodSelect.value === 'Other') {
             <div class="detail-value" style="color: var(--success); font-weight: 700; font-size: 1.2rem;">${formatAmount(transaction.amount)}</div>
           </div>
           <div class="detail-row">
-            <div class="detail-label">Date & Time</div>
+            <div class="detail-label">Date</div>
             <div class="detail-value">${formatDate(transaction.datetime)}</div>
           </div>
           ${txType === 'spent' ? `
@@ -2578,9 +1921,9 @@ if (paymentMethodSelect.value === 'Other') {
           ` : ''}
           ${transaction.image_url ? `
           <div class="detail-row">
-            <div class="detail-label">Image</div>
+            <div class="detail-label">Receipt</div>
             <div class="detail-value">
-              <img class="detail-image" src="${transaction.image_url}" alt="Transaction image">
+              <img class="detail-image" src="${getOptimizedImageUrl(transaction.image_url)}" alt="Transaction receipt" loading="lazy">
             </div>
           </div>
           ` : ''}
@@ -2613,7 +1956,7 @@ if (paymentMethodSelect.value === 'Other') {
 
       document.getElementById('title').value = transaction.title;
       document.getElementById('amount').value = transaction.amount;
-      document.getElementById('datetime').value = transaction.datetime;
+      document.getElementById('datetime').value = toDateInputValue(transaction.datetime);
       document.getElementById('location').value = transaction.location || '';
       document.getElementById('notes').value = transaction.notes || '';
 
@@ -2654,9 +1997,9 @@ if (paymentMethodSelect.value === 'Other') {
 
       // Show existing image if any
       if (transaction.image_url) {
-        imagePreview.src = transaction.image_url;
+        imagePreview.src = getOptimizedImageUrl(transaction.image_url);
         imagePreview.classList.add('show');
-        fileName.textContent = 'Current image (upload new to replace)';
+        fileName.textContent = 'Current receipt (upload new to replace)';
       } else {
         imagePreview.classList.remove('show');
         fileName.textContent = '';
@@ -2725,5 +2068,6 @@ if (paymentMethodSelect.value === 'Other') {
       }
     });
   </script>
+  <script type="module" src="/js/agentation.js"></script>
 </body>
 </html>

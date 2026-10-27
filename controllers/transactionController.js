@@ -1,6 +1,6 @@
 const pool = require("../config/db");
 const cloudinary = require("../config/cloudinary");
-const { uploadToCloudinary } = require("../config/upload");
+const { uploadToCloudinary, mapReceiptUploadError } = require("../config/upload");
 
 // Delete image from Cloudinary
 async function deleteFromCloudinary(publicId) {
@@ -171,7 +171,7 @@ async function createTransaction(req, res) {
       final_payment_method = other_payment_method.trim();
     }
 
-    // Check for duplicate within last 5 seconds
+    // Check for duplicate within last 1 second
     const duplicateCheck = await pool.query(
       `SELECT id FROM transactions
        WHERE user_id = $1
@@ -179,7 +179,7 @@ async function createTransaction(req, res) {
       AND amount = $3
       AND transaction_type = $4
       AND payment_method = $5
-      AND created_at > NOW() - INTERVAL '5 seconds'`,
+      AND created_at > NOW() - INTERVAL '1 second'`,
       [
         req.session.userId,
         title,
@@ -223,6 +223,10 @@ async function createTransaction(req, res) {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error("Error creating transaction:", error);
+    const mapped = mapReceiptUploadError(error);
+    if (mapped) {
+      return res.status(mapped.status).json({ error: mapped.message });
+    }
     res.status(500).json({ error: "Failed to create transaction" });
   }
 }
@@ -301,6 +305,10 @@ async function updateTransaction(req, res) {
     res.json(result.rows[0]);
   } catch (error) {
     console.error("Error updating transaction:", error);
+    const mapped = mapReceiptUploadError(error);
+    if (mapped) {
+      return res.status(mapped.status).json({ error: mapped.message });
+    }
     res.status(500).json({ error: "Failed to update transaction" });
   }
 }
