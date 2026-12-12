@@ -4,7 +4,6 @@ require("dotenv").config();
 const express = require("express");
 const session = require("express-session");
 const pgSession = require("connect-pg-simple")(session);
-const bcrypt = require("bcrypt");
 const path = require("path");
 
 // App modules
@@ -12,6 +11,7 @@ const pool = require("./config/db");
 const authRoutes = require("./routes/auth");
 const transactionRoutes = require("./routes/transactions");
 const { upload } = require("./config/upload");
+const { scheduleDemoCleanup } = require("./middleware/auth");
 
 const app = express();
 app.set('trust proxy', 1);
@@ -63,44 +63,42 @@ async function initDB() {
       // Column might already exist
     }
 
+    // Add demo account columns and index (idempotent migration)
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT FALSE`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMP NULL`);
+    await pool.query(`
+      CREATE INDEX IF NOT EXISTS idx_users_demo_last_active
+      ON users (last_active_at)
+      WHERE is_demo = TRUE
+    `);
+
     console.log('Database initialized');
-    await createDemoUser();
+    const demoCleanupTimer = setInterval(scheduleDemoCleanup, 5 * 60 * 1000);
+    demoCleanupTimer.unref();
   } catch (err) {
     console.error('Error initializing database:', err);
-  }
-}
-
-// Create demo user if not exists
-async function createDemoUser() {
-  try {
-    const password_hash = await bcrypt.hash('Demo@Journal2026', 10);
-    const result = await pool.query('SELECT id FROM users WHERE username = $1', ['demo']);
-    if (result.rows.length === 0) {
-      await pool.query(
-        'INSERT INTO users (name, username, password_hash) VALUES ($1, $2, $3)',
-        ['Demo User', 'demo', password_hash]
-      );
-      console.log('Demo user created');
-    } else {
-      await pool.query('UPDATE users SET password_hash = $1 WHERE username = $2', [password_hash, 'demo']);
-    }
-  } catch (err) {
-    console.error('Error creating demo user:', err);
   }
 }
 
 initDB();
 
 // Session middleware
+const sessionSecret = process.env.SESSION_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && !sessionSecret) {
+  throw new Error('SESSION_SECRET environment variable must be set in production');
+}
+
 app.use(session({
   store: new pgSession({
     pool: pool,
     tableName: 'user_sessions'
   }),
-  secret: process.env.SESSION_SECRET || 'dev-secret-change-in-production',
+  secret: sessionSecret || 'dev-secret-change-in-production',
   resave: false,
   saveUninitialized: false,
   cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     maxAge: 7 * 24 * 60 * 60 * 1000
   }

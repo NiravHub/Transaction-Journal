@@ -1197,7 +1197,7 @@ document.addEventListener('click', () => {
                 <div class="avatar">${initials}</div>
                 <div class="profile-info">
                   <h2>${escapeHtml(user.name)}</h2>
-                  <div class="username">@${escapeHtml(user.username)}${user.username === 'demo' ? '<span class="demo-badge">Demo Account</span>' : ''}</div>
+                  <div class="username">@${escapeHtml(user.username)}${user.is_demo ? '<span class="demo-badge">Demo Account</span>' : ''}</div>
                 </div>
               </div>
 
@@ -1269,10 +1269,16 @@ document.addEventListener('click', () => {
     document.getElementById('logoutBtn').addEventListener('click', async (e) => {
       e.preventDefault();
       try {
-        await fetch('/api/auth/logout', { method: 'POST' });
-        window.location.href = '/login';
+        const response = await fetch('/api/auth/logout', { method: 'POST' });
+        if (response.ok) {
+          window.location.href = '/login';
+        } else {
+          const data = await response.json().catch(() => ({}));
+          showToast(data.error || 'Failed to logout', 'error');
+        }
       } catch (error) {
         console.error('Logout failed:', error);
+        showToast('Failed to logout', 'error');
       }
     });
 

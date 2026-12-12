@@ -3,8 +3,27 @@ const router = express.Router();
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const pool = require("../config/db");
-const { requireAuth } = require("../middleware/auth");
+const {
+  requireAuth,
+  cleanupDemoUserData,
+  scheduleDemoCleanup,
+  getSessionCookieOptions,
+} = require("../middleware/auth");
 const { getProfile } = require("../controllers/authController");
+
+function establishSession(req, userId) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((regenErr) => {
+      if (regenErr) return reject(regenErr);
+      req.session.userId = userId;
+      delete req.session.isDemo;
+      req.session.save((saveErr) => {
+        if (saveErr) return reject(saveErr);
+        resolve();
+      });
+    });
+  });
+}
 
 // Register
 router.post('/register', async (req, res) => {
@@ -31,7 +50,7 @@ router.post('/register', async (req, res) => {
     );
 
     const user = result.rows[0];
-    req.session.userId = user.id;
+    await establishSession(req, user.id);
     res.status(201).json(user);
   } catch (error) {
     console.error('Error registering:', error);
@@ -60,7 +79,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    req.session.userId = user.id;
+    await establishSession(req, user.id);
     res.json({ id: user.id, name: user.name, username: user.username });
   } catch (error) {
     console.error('Error logging in:', error);
@@ -71,18 +90,35 @@ router.post('/login', async (req, res) => {
 // Demo Login
 router.post('/demo-login', async (req, res) => {
   try {
-    let result = await pool.query('SELECT * FROM users WHERE username = $1', ['demo']);
-    if (result.rows.length === 0) {
-      const password_hash = await bcrypt.hash('Demo@Journal2026', 10);
-      result = await pool.query(
-        'INSERT INTO users (name, username, password_hash) VALUES ($1, $2, $3) RETURNING *',
-        ['Demo User', 'demo', password_hash]
-      );
-    }
+    const username = `demo_${crypto.randomBytes(8).toString('hex')}`;
+    const password_hash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
+    const result = await pool.query(
+      'INSERT INTO users (name, username, password_hash, is_demo, last_active_at) VALUES ($1, $2, $3, TRUE, NOW()) RETURNING id, name, username',
+      ['Demo User', username, password_hash]
+    );
 
     const user = result.rows[0];
-    req.session.userId = user.id;
-    res.json({ id: user.id, name: user.name, username: user.username });
+    req.session.regenerate((regenErr) => {
+      if (regenErr) {
+        console.error('Error regenerating demo session:', regenErr);
+        pool.query('DELETE FROM users WHERE id = $1 AND is_demo = TRUE', [user.id]).catch(() => {});
+        return res.status(500).json({ error: 'Failed to login as demo user' });
+      }
+
+      req.session.userId = user.id;
+      req.session.isDemo = true;
+
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error('Error saving demo session:', saveErr);
+          pool.query('DELETE FROM users WHERE id = $1 AND is_demo = TRUE', [user.id]).catch(() => {});
+          return res.status(500).json({ error: 'Failed to login as demo user' });
+        }
+
+        scheduleDemoCleanup();
+        res.json({ id: user.id, name: user.name, username: user.username });
+      });
+    });
   } catch (error) {
     console.error('Error in demo login:', error);
     res.status(500).json({ error: 'Failed to login as demo user' });
@@ -98,7 +134,10 @@ router.post('/forgot-password', async (req, res) => {
       return res.status(400).json({ error: 'Username is required' });
     }
 
-    const userResult = await pool.query('SELECT id, username FROM users WHERE username = $1', [username.trim()]);
+    const userResult = await pool.query(
+      "SELECT id, username FROM users WHERE username = $1 AND NOT (id = 1 AND username = 'demo')",
+      [username.trim()]
+    );
 
     if (userResult.rows.length > 0) {
       const user = userResult.rows[0];
@@ -117,8 +156,6 @@ router.post('/forgot-password', async (req, res) => {
         'INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
         [user.id, tokenHash, expiresAt]
       );
-
-      console.log(`[Password Reset] Reset token generated for user "${user.username}". Reset URL: /reset-password?token=${rawToken}`);
     }
 
     // Generic response to prevent user enumeration
@@ -170,7 +207,13 @@ router.post('/reset-password', async (req, res) => {
 
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
     const resetResult = await pool.query(
-      'SELECT id, user_id FROM password_resets WHERE token_hash = $1 AND used = FALSE AND expires_at > NOW()',
+      `SELECT pr.id, pr.user_id
+       FROM password_resets pr
+       JOIN users u ON u.id = pr.user_id
+       WHERE pr.token_hash = $1
+         AND pr.used = FALSE
+         AND pr.expires_at > NOW()
+         AND NOT (u.id = 1 AND u.username = 'demo')`,
       [tokenHash]
     );
 
@@ -195,19 +238,42 @@ router.post('/reset-password', async (req, res) => {
 });
 
 // Logout
-router.post('/logout', (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({ error: 'Failed to logout' });
+router.post('/logout', async (req, res) => {
+  try {
+    if (req.session && req.session.userId && req.session.isDemo === true) {
+      const cleanupResult = await cleanupDemoUserData(req.session.userId);
+      if (!cleanupResult.deleted && cleanupResult.reason === 'cloudinary_failed') {
+        return res.status(500).json({
+          success: false,
+          error: 'Failed to delete demo receipt images',
+        });
+      }
     }
-    res.json({ success: true });
-  });
+
+    const cookieOptions = getSessionCookieOptions();
+
+    if (!req.session) {
+      res.clearCookie('connect.sid', cookieOptions);
+      return res.json({ success: true });
+    }
+
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: 'Failed to logout' });
+      }
+      res.clearCookie('connect.sid', cookieOptions);
+      res.json({ success: true });
+    });
+  } catch (error) {
+    console.error('Error logging out:', error);
+    res.status(500).json({ error: 'Failed to logout' });
+  }
 });
 
 // Get current user
 router.get('/me', requireAuth, async (req, res) => {
   try {
-    const result = await pool.query('SELECT id, name, username, created_at FROM users WHERE id = $1', [req.session.userId]);
+    const result = await pool.query('SELECT id, name, username, is_demo, created_at FROM users WHERE id = $1', [req.session.userId]);
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
