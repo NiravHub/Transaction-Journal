@@ -3,7 +3,7 @@ const pool = require("../config/db");
 async function getProfile(req, res) {
   try {
     const userResult = await pool.query(
-      "SELECT id, name, username, created_at FROM users WHERE id = $1",
+      "SELECT id, name, username, is_demo, created_at FROM users WHERE id = $1",
       [req.session.userId]
     );
 
